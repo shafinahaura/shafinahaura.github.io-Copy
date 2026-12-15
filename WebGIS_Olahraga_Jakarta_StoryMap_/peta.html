@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Peta Aksesibilitas Fasilitas Olahraga di Jakarta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="css/leaflet.css">
+<link rel="stylesheet" href="css/L.Control.Layers.Tree.css">
+<link rel="stylesheet" href="css/fontawesome-all.min.css">
+<link rel="stylesheet" href="css/leaflet-measure.css">
+<style>
+        :root{--brand:#0b5fa5;--soft:#e6f0f9;--ink:#14263a;--muted:#5d6f82;--line:rgba(20,38,58,.10);--glass:rgba(255,255,255,.85);--shadow:0 8px 28px rgba(14,40,70,.18)}
+        html, body, #map {width:100%;height:100%;padding:0;margin:0}
+        body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink)}
+        .leaflet-container{font-family:inherit}
+
+        /* kartu judul + pencarian */
+        #search-card{position:absolute;z-index:1000;top:12px;left:12px;width:330px;padding:14px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7);border-radius:14px;box-shadow:var(--shadow)}
+        #search-card .ttl{font-size:15px;font-weight:700;margin:0 0 10px;letter-spacing:-.01em}
+        #q{width:100%;box-sizing:border-box;height:40px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:#fff;font:500 14px Inter,system-ui,sans-serif;color:var(--ink);outline:none}
+        #q:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(11,95,165,.16)}
+        #results{list-style:none;margin:8px 0 0;padding:0;max-height:240px;overflow:auto;display:none}
+        #results li{padding:9px 10px;border-radius:9px;cursor:pointer;font-size:13.5px;font-weight:500}
+        #results li:hover,#results li.on{background:var(--soft)}
+        #results li.empty{color:var(--muted);cursor:default;font-weight:400}
+
+        /* layer control */
+        .leaflet-control-layers{background:var(--glass)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.7)!important;border-radius:14px!important;box-shadow:var(--shadow)!important;color:var(--ink)}
+        .leaflet-control-layers-expanded{padding:12px 14px!important;min-width:230px;font-size:13.5px}
+        .leaflet-control-layers label{font-weight:500}
+        .leaflet-control-layers input[type=checkbox]{-webkit-appearance:none;appearance:none;width:32px;height:18px;border-radius:18px;background:#c3ccd6;position:relative;vertical-align:middle;margin:0 8px 0 0;cursor:pointer;transition:background .15s}
+        .leaflet-control-layers input[type=checkbox]::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+        .leaflet-control-layers input[type=checkbox]:checked{background:var(--brand)}
+        .leaflet-control-layers input[type=checkbox]:checked::after{transform:translateX(14px)}
+        .leaflet-control-layers input[type=radio]{accent-color:var(--brand);margin-right:8px}
+        .leaflet-control-layers-separator{border-top-color:var(--line)!important}
+        .lgd div{display:flex;align-items:center;gap:8px;font-weight:400;font-size:12.5px;margin:5px 0 0 40px}
+        .lgd i{display:block;width:26px;border-radius:3px}
+
+        /* kontrol Leaflet */
+        .leaflet-bar{border:0!important;border-radius:12px!important;box-shadow:var(--shadow)!important;overflow:hidden}
+        .leaflet-bar a{background:var(--glass)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)!important}
+        .leaflet-bar a:hover{color:var(--brand)!important}
+        .leaflet-control-scale-line{background:var(--glass);font-size:11px}
+
+        /* pop-up */
+        .leaflet-popup-content-wrapper{padding:0;border-radius:14px;box-shadow:var(--shadow);overflow:hidden}
+        .leaflet-popup-content{margin:0!important;min-width:250px;font-family:Inter,sans-serif}
+        .pp-head{padding:14px 34px 12px 16px;background:var(--soft);border-bottom:1px solid var(--line)}
+        .pp-head b{display:block;font-size:15px;line-height:1.3}
+        .pp-head span{display:inline-block;margin-top:6px;padding:2px 9px;border-radius:20px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:600}
+        .leaflet-popup-content table{width:calc(100% - 32px);margin:6px 16px 10px;border-collapse:collapse;font-size:13px}
+        .leaflet-popup-content th,.leaflet-popup-content td{padding:7px 0;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+        .leaflet-popup-content tr:last-child th,.leaflet-popup-content tr:last-child td{border-bottom:0}
+        .leaflet-popup-content th{width:42%;font-weight:500;color:var(--muted);padding-right:10px}
+        .leaflet-popup-content td{font-weight:600}
+        .leaflet-popup-content tr:has(td:empty){display:none}
+        .leaflet-container a.leaflet-popup-close-button{top:8px;right:8px}
+
+        .tm-wrap{background:none;border:0}
+        .tm{width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:#fff;border:3px solid #e85d04;box-shadow:0 2px 6px rgba(0,0,0,.3);display:grid;place-items:center;color:#e85d04;font-size:12px}
+        @media (max-width:650px){
+            #search-card{top:10px;left:10px;right:64px;width:auto;padding:10px}
+            #search-card .ttl{font-size:13.5px;margin-bottom:8px}
+            .leaflet-control-zoom{display:none}
+        }
+        .back{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--brand);text-decoration:none}
+.back:hover{text-decoration:underline}
+.back:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="site-nav" style="position:fixed;z-index:5000;top:12px;right:12px;display:flex;gap:8px;font-family:Arial,sans-serif">
+<a href="index.html#beranda" style="background:#123b5d;color:#fff;text-decoration:none;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:700;box-shadow:0 3px 12px #0002">Beranda</a>
+<a href="index.html#storymap" style="background:#e85d04;color:#fff;text-decoration:none;padding:10px 14px;border-radius:9px;font-size:13px;font-weight:700;box-shadow:0 3px 12px #0002">StoryMap</a>
+</div>
+
+<div id="err" style="display:none;position:fixed;z-index:3000;left:12px;right:12px;bottom:12px;padding:12px 14px;border-radius:12px;background:#b00020;color:#fff;font:500 13px Inter,sans-serif"></div>
+<script>
+window.addEventListener('error',function(e){var b=document.getElementById('err');b.style.display='block';b.textContent='Error: '+(e.message||'gagal memuat')+' ('+String(e.filename||(e.target&&(e.target.src||e.target.href))||'').split('/').slice(-2).join('/')+':'+(e.lineno||'')+')'},true);
+</script>
+<div id="map"></div>
+<div id="search-card">
+  <a class="back" href="index.html"><i class="fas fa-arrow-left"></i> Beranda</a>
+  <div class="ttl">Peta Aksesibilitas Fasilitas Olahraga di Jakarta</div>
+  <input id="q" type="search" placeholder="Cari fasilitas atau kecamatan…" autocomplete="off">
+  <ul id="results"></ul>
+</div>
+<script src="js/qgis2web_expressions.js"></script>
+<script src="js/leaflet.js"></script>
+<script src="js/L.Control.Layers.Tree.min.js"></script>
+<script src="js/leaflet.rotatedMarker.js"></script>
+<script src="js/leaflet.pattern.js"></script>
+<script src="js/leaflet-hash.js"></script>
+<script src="js/Autolinker.min.js"></script>
+<script src="js/rbush.min.js"></script>
+<script src="js/labelgun.min.js"></script>
+<script src="js/labels.js"></script>
+<script src="js/leaflet.photon.js"></script>
+<script src="js/leaflet-measure.js"></script>
+<script src="data/JalurSepedaGaris_1.js"></script>
+<script src="data/ArenaOlahraga_2.js"></script>
+<script>
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function has(v){return v!==null && v!==undefined && String(v).trim()!==''}
+
+var INIT = [[-6.450206392011674,106.47596405324249],[-5.9515064012473715,107.13851415985016]];
+var map = L.map('map', {zoomControl:false, maxZoom:28, minZoom:1, preferCanvas:true}).fitBounds(INIT);
+var hash = new L.Hash(map);
+map.attributionControl.setPrefix('<a href="https://github.com/qgis2web/qgis2web" target="_blank">qgis2web</a> &middot; <a href="https://leafletjs.com">Leaflet</a> &middot; <a href="https://qgis.org">QGIS</a>');
+var autolinker = new Autolinker({truncate: {length: 30, location: 'smart'}});
+var bounds_group = new L.featureGroup([]);
+
+// kontrol di kanan bawah agar tidak menutupi kartu judul dan panel layer
+L.control.zoom({position: 'bottomright'}).addTo(map);
+try {
+    new L.Control.Measure({position: 'bottomright', primaryLengthUnit: 'meters', secondaryLengthUnit: 'kilometers', primaryAreaUnit: 'sqmeters', secondaryAreaUnit: 'hectares'}).addTo(map);
+    var mt = document.querySelector('.leaflet-control-measure-toggle');
+    if (mt) { mt.innerHTML = ''; mt.className += ' fas fa-ruler'; }
+} catch (e) { console.warn('Measure tidak dimuat', e); }
+var Home = L.Control.extend({options: {position: 'bottomright'}, onAdd: function() {
+    var d = L.DomUtil.create('div', 'leaflet-bar'), a = L.DomUtil.create('a', '', d);
+    a.href = '#'; a.title = 'Tampilkan seluruh Jakarta'; a.setAttribute('role', 'button'); a.innerHTML = '<i class="fas fa-home"></i>';
+    L.DomEvent.disableClickPropagation(d); L.DomEvent.on(a, 'click', function(e) { L.DomEvent.preventDefault(e); map.fitBounds(INIT); });
+    return d; }});
+new Home().addTo(map);
+L.control.scale({metric: true, imperial: false, position: 'bottomleft'}).addTo(map);
+
+// ---- peta dasar: hanya Google Road ----
+map.createPane('pane_GoogleRoad_0');
+map.getPane('pane_GoogleRoad_0').style.zIndex = 400;
+var layer_GoogleRoad_0 = L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+    pane: 'pane_GoogleRoad_0', opacity: 1.0,
+    attribution: '<a href="https://www.google.at/permissions/geoguidelines/attr-guide.html">Map data ©2015 Google</a>',
+    minZoom: 1, maxZoom: 28, minNativeZoom: 0, maxNativeZoom: 20
+});
+map.addLayer(layer_GoogleRoad_0);
+
+function pop(title, badge, rows) {
+    var t = '';
+    rows.forEach(function(r){ if (has(r[1])) t += '<tr><th scope="row">' + r[0] + '</th><td>' + autolinker.link(esc(String(r[1]).trim())) + '</td></tr>'; });
+    return '<div class="pp-head"><b>' + esc(title) + '</b><span>' + esc(badge) + '</span></div>' + (t ? '<table>' + t + '</table>' : '');
+}
+function bw() { var z = map.getZoom(); return z <= 11 ? 2.5 : z <= 13 ? 3.5 : 5; }
+
+// ---- Jalur Sepeda ----
+function style_JalurSepedaGaris_1_0() {
+    return {pane: 'pane_JalurSepedaGaris_1', opacity: 1, color: 'rgba(170,255,0,1.0)', dashArray: '', lineCap: 'round', lineJoin: 'round', weight: bw(), fillOpacity: 0, interactive: true};
+}
+map.createPane('pane_JalurSepedaGaris_1');
+map.getPane('pane_JalurSepedaGaris_1').style.zIndex = 401;
+var layer_JalurSepedaGaris_1 = new L.geoJson(json_JalurSepedaGaris_1, {
+    attribution: '', interactive: true, dataVar: 'json_JalurSepedaGaris_1', layerName: 'layer_JalurSepedaGaris_1', pane: 'pane_JalurSepedaGaris_1',
+    style: style_JalurSepedaGaris_1_0,
+    onEachFeature: function(feature, layer) {
+        var p = feature.properties;
+        layer.bindPopup(pop('Jalur Sepeda', has(p['TIPOLOGI']) ? p['TIPOLOGI'] : 'Jalur Sepeda', [
+            ['Pelaksana', p['PLKSN']], ['Tahun Bangun', p['THN_BGN']], ['Panjang Lintasan', p['LENGTH']],
+            ['Kelurahan', p['WADMKD']], ['Kecamatan', p['WADMKC']], ['Wilayah', p['WADMKK']], ['Pembagian', p['PEMBAGIAN']], ['OBJECTID', p['OBJECTID']]]),
+            {maxHeight: 400, autoPanPadding: [20, 80]});
+        layer.on({
+            mouseover: function(e) { e.target.setStyle({color: '#ffd60a', weight: bw() + 2}); e.target.bringToFront(); },
+            mouseout: function(e) { layer_JalurSepedaGaris_1.resetStyle(e.target); }
+        });
+        if (!L.Browser.mobile) layer.bindTooltip('Jalur sepeda' + (has(p['TIPOLOGI']) ? ' · ' + esc(p['TIPOLOGI']) : ''), {sticky: true, className: 'tip', direction: 'top'});
+    }
+});
+bounds_group.addLayer(layer_JalurSepedaGaris_1);
+map.addLayer(layer_JalurSepedaGaris_1);
+map.on('zoomend', function() { layer_JalurSepedaGaris_1.setStyle(style_JalurSepedaGaris_1_0); });
+
+// ---- Arena Olahraga ----
+function style_ArenaOlahraga_2_0() {
+    return {pane: 'pane_ArenaOlahraga_2', radius: 7, color: '#ffffff', weight: 2, opacity: 1, fillColor: '#e85d04', fillOpacity: 1, interactive: true};
+}
+map.createPane('pane_ArenaOlahraga_2');
+map.getPane('pane_ArenaOlahraga_2').style.zIndex = 402;
+var layer_ArenaOlahraga_2 = new L.geoJson(json_ArenaOlahraga_2, {
+    attribution: '', interactive: true, dataVar: 'json_ArenaOlahraga_2', layerName: 'layer_ArenaOlahraga_2', pane: 'pane_ArenaOlahraga_2',
+    pointToLayer: function(feature, latlng) { return L.circleMarker(latlng, style_ArenaOlahraga_2_0(feature)); },
+    onEachFeature: function(feature, layer) {
+        var p = feature.properties;
+        layer.bindPopup(pop(has(p['NAMOBJ']) ? p['NAMOBJ'] : 'Fasilitas Olahraga', has(p['JENIS']) ? p['JENIS'] : 'Arena Olahraga', [
+            ['Alamat', p['ALAMAT']], ['Kecamatan', p['WADMKC']], ['Kota Administrasi', p['WADMKK']], ['Pemanfaatan', p['PEMANFAATAN']],
+            ['Fasilitas', p['FASILITAS']], ['Pengelola', p['PENGELOLA']], ['OBJECTID', p['OBJECTID']]]),
+            {maxHeight: 400, autoPanPadding: [20, 80]});
+        layer.on({
+            mouseover: function(e) { e.target.setStyle({radius: 10, fillColor: '#ffd60a'}); },
+            mouseout: function(e) { layer_ArenaOlahraga_2.resetStyle(e.target); }
+        });
+        if (has(p['NAMOBJ']) && !L.Browser.mobile) layer.bindTooltip(esc(String(p['NAMOBJ']).trim()), {className: 'tip', direction: 'top', offset: [0, -8]});
+    }
+});
+bounds_group.addLayer(layer_ArenaOlahraga_2);
+map.addLayer(layer_ArenaOlahraga_2);
+
+// ---- panel layer ----
+var overlaysTree = [
+    {label: '<i style="display:inline-block;width:14px;height:14px;border-radius:50%;background:#e85d04;border:2px solid #fff;box-shadow:0 0 0 1px #c24a00;vertical-align:middle;margin-right:8px;box-sizing:content-box"></i>Arena Olahraga', layer: layer_ArenaOlahraga_2},
+    {label: '<i style="display:inline-block;width:22px;height:4px;background:rgba(170,255,0,1.0);border:1px solid #6a9900;border-radius:2px;vertical-align:middle;margin-right:6px;box-sizing:content-box"></i>Jalur Sepeda', layer: layer_JalurSepedaGaris_1},
+];
+var lay = L.control.layers.tree(null, overlaysTree, {collapsed: false});
+lay.addTo(map);
+
+document.addEventListener("DOMContentLoaded", function() {
+            function newLayersListHeight() {
+                var layerScrollbarElement = document.querySelector('.leaflet-control-layers-scrollbar');
+                if (layerScrollbarElement) {
+                    var layersListElement = document.querySelector('.leaflet-control-layers-list');
+                    var originalHeight = layersListElement.style.height 
+                        || window.getComputedStyle(layersListElement).height;
+                    var newHeight = parseFloat(originalHeight) - 50;
+                    layersListElement.style.height = newHeight + 'px';
+                }
+            }
+            var isLayersListExpanded = true;
+            var controlLayersElement = document.querySelector('.leaflet-control-layers');
+            var toggleLayerControl = document.querySelector('.leaflet-control-layers-toggle');
+            toggleLayerControl.addEventListener('click', function() {
+                if (isLayersListExpanded) {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                } else {
+                    controlLayersElement.classList.add('leaflet-control-layers-expanded');
+                }
+                isLayersListExpanded = !isLayersListExpanded;
+                newLayersListHeight()
+            });	
+			if (controlLayersElement) {
+				controlLayersElement.addEventListener('click', function(event) {
+					var toggleLayerHeaderPointer = event.target.closest('.leaflet-layerstree-header-pointer span');
+					if (toggleLayerHeaderPointer) {
+						newLayersListHeight();
+					}
+				});
+			}
+            setTimeout(function() { toggleLayerControl.click(); }, 10);
+            setTimeout(function() { toggleLayerControl.click(); }, 10);
+            var isSmallScreen = window.innerWidth < 650;
+            if (isSmallScreen) {
+                setTimeout(function() {
+                    controlLayersElement.classList.remove('leaflet-control-layers-expanded');
+                    isLayersListExpanded = !isLayersListExpanded;
+                }, 500);
+            }  
+        });       
+
+
+// ---- pencarian: nama fasilitas dan kecamatan ----
+(function(){
+    var card = document.getElementById('search-card');
+    L.DomEvent.disableClickPropagation(card); L.DomEvent.disableScrollPropagation(card);
+    var index = {}, entries = [];
+    function add(key, name, tipe, item){ var e = index[key] || (index[key] = {name: name, tipe: tipe, items: []}); e.items.push(item); }
+    layer_ArenaOlahraga_2.eachLayer(function(l){
+        var p = l.feature.properties, n = has(p['NAMOBJ']) ? String(p['NAMOBJ']).trim() : (has(p['ALAMAT']) ? String(p['ALAMAT']).trim() : null);
+        if (n) add('A|' + n.toLowerCase() + '|' + (p['WADMKC'] || '') + '|' + l._leaflet_id, n, 'Fasilitas', l);
+        if (has(p['WADMKC'])) add('K|' + String(p['WADMKC']).trim().toLowerCase(), String(p['WADMKC']).trim(), 'Kecamatan', l);
+    });
+    layer_JalurSepedaGaris_1.eachLayer(function(l){
+        var p = l.feature.properties;
+        if (has(p['WADMKC'])) add('K|' + String(p['WADMKC']).trim().toLowerCase(), String(p['WADMKC']).trim(), 'Kecamatan', l);
+    });
+    entries = Object.keys(index).map(function(k){ return index[k]; });
+    var q = document.getElementById('q'), res = document.getElementById('results'), shown = [], active = -1;
+    function render(){
+        var t = q.value.trim().toLowerCase();
+        if (!t) { res.style.display = 'none'; res.innerHTML = ''; shown = []; return; }
+        shown = entries.filter(function(e){ return e.name.toLowerCase().indexOf(t) > -1; })
+            .sort(function(a,b){ return (a.name.toLowerCase().indexOf(t) !== 0) - (b.name.toLowerCase().indexOf(t) !== 0) || a.name.localeCompare(b.name); }).slice(0, 8);
+        res.innerHTML = shown.length ? shown.map(function(e,i){ return '<li data-i="' + i + '"><span>' + esc(e.name) + '</span><small style="color:#5d6f82">' + e.tipe + '</small></li>'; }).join('')
+            : '<li class="empty">Tidak ditemukan</li>';
+        res.style.display = 'block'; active = -1;
+    }
+    function go(e){
+        if (e.tipe === 'Kecamatan') {
+            map.fitBounds(L.featureGroup(e.items).getBounds(), {padding: [50,50], maxZoom: 16});
+        } else {
+            var l = e.items[0]; map.setView(l.getLatLng(), 17); l.openPopup();
+        }
+        q.value = e.name; res.style.display = 'none'; q.blur();
+    }
+    q.addEventListener('input', render);
+    q.addEventListener('keydown', function(ev){
+        var li = res.querySelectorAll('li[data-i]');
+        if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+            ev.preventDefault(); if (!li.length) return;
+            active = (active + (ev.key === 'ArrowDown' ? 1 : -1) + li.length) % li.length;
+            li.forEach(function(x,i){ x.classList.toggle('on', i === active); });
+        } else if (ev.key === 'Enter' && shown.length) { go(shown[Math.max(active, 0)]); }
+        else if (ev.key === 'Escape') { q.value = ''; render(); }
+    });
+    res.addEventListener('click', function(ev){ var li = ev.target.closest('li[data-i]'); if (li) go(shown[li.getAttribute('data-i')]); });
+})();
+</script>
+</body>
+</html>

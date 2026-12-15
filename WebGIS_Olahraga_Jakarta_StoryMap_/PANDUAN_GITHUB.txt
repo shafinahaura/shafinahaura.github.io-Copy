@@ -1,0 +1,24 @@
+WEBGIS OLAHRAGA JAKARTA
+
+Struktur penggunaan:
+- index.html: halaman utama yang berisi Landing Page lalu StoryMap dalam satu halaman panjang (scroll).
+- peta.html: WebGIS interaktif, dibuka di tab browser terpisah dari tombol Buka WebGIS.
+- Folder css, js, data, images, legend, markers, dan webfonts: aset pendukung peta.
+
+Untuk GitHub sesuai PPT W8:
+1. Buat repository GitHub Public.
+2. Ekstrak ZIP ini dan buka Git Bash di folder WebGIS_Jakarta_Landing_Revisi (folder yang berisi index.html).
+3. Jalankan git init
+4. Jalankan git branch -M main
+5. Jalankan git remote add origin https://github.com/USERNAME/webgis-olahraga-jakarta.git (ganti USERNAME dengan username GitHub).
+6. Jalankan git add .
+7. Jalankan git commit -m "first commit"
+8. Jalankan git push -u origin main
+9. Aktifkan GitHub Pages dari Settings > Pages > Deploy from a branch > main > /(root).
+
+
+CATATAN NAVIGASI WEBSITE:
+Website menggunakan satu halaman utama (index.html). Urutannya adalah Landing Page, StoryMap, lalu WebGIS yang ditampilkan langsung di bagian bawah halaman melalui peta tersemat. Tombol navigasi mengarahkan ke bagian terkait dengan scroll; peta tidak dibuka pada tab browser baru.
+
+
+StoryMap telah disusun sebagai narasi perjalanan membaca persebaran arena olahraga dan jalur sepeda di lima wilayah administrasi Jakarta. index.html memuat Landing Page, StoryMap, dan WebGIS dalam satu halaman scroll.
