@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WebGIS Olahraga Jakarta | StoryMap dan Peta Interaktif</title>
+<meta name="description" content="StoryMap persebaran arena olahraga dan jalur sepeda di DKI Jakarta, dilengkapi peta interaktif.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#12334b;--navy2:#1b4965;--blue:#4385a5;--orange:#df7839;--ink:#273944;--muted:#64737d;--line:#e2e8ec;--pale:#f3f6f8;--white:#fff}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:82px}body{margin:0;color:var(--ink);font:16px/1.75 Inter,Arial,sans-serif}a{color:inherit;text-decoration:none}.container{width:min(1100px,calc(100% - 48px));margin:auto}
+.site-nav{position:fixed;inset:0 0 auto;z-index:20;background:rgba(14,45,66,.96);color:white;backdrop-filter:blur(10px)}.nav-inner{height:68px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;font-size:14px;letter-spacing:.35px}.nav-links{display:flex;align-items:center;gap:8px}.nav-links a{font-size:13px;font-weight:600;padding:8px 13px;border:1px solid #ffffff50;border-radius:7px}.nav-links a:hover{background:#ffffff18}.nav-links .nav-map{background:var(--orange);border-color:var(--orange)}
+.hero{min-height:690px;min-height:100svh;display:flex;align-items:center;padding:120px 0 76px;color:#fff;background:linear-gradient(90deg,rgba(5,29,47,.91),rgba(9,48,72,.70)),url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=2000&q=85') center/cover no-repeat}.hero-grid{display:grid;grid-template-columns:1.25fr .8fr;gap:64px;align-items:center}.kicker{display:inline-flex;align-items:center;gap:9px;border:1px solid #ffffff70;border-radius:30px;padding:6px 13px;font-size:11px;font-weight:700;letter-spacing:.8px}.kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#78d8b5}.hero h1{font-size:clamp(38px,5.2vw,61px);line-height:1.1;letter-spacing:-1.8px;margin:22px 0 19px;max-width:720px}.hero-copy{font-size:16px;line-height:1.8;color:#e0e9ee;max-width:650px;margin:0}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:29px}.button{display:inline-flex;align-items:center;justify-content:center;padding:12px 18px;border-radius:8px;font-size:13px;font-weight:700;background:white;color:var(--navy)}.button-outline{background:transparent;color:white;border:1px solid #ffffff80}.button-orange{background:var(--orange);color:#fff}.explore-panel{padding:23px 25px;border:1px solid #ffffff55;border-radius:15px;background:#ffffff17;backdrop-filter:blur(9px)}.explore-panel h2{font-size:16px;margin:0 0 10px}.explore-item{padding:13px 0;border-top:1px solid #ffffff38}.explore-item strong{display:block;font-size:13px}.explore-item p{font-size:12px;color:#d9e4eb;line-height:1.6;margin:3px 0 0}
+.story-section{padding:86px 0 78px}.section-heading{max-width:820px;margin:0 auto 42px}.eyebrow{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--orange);font-weight:800}.section-heading h2{font-size:clamp(28px,3.5vw,39px);line-height:1.25;color:var(--navy);letter-spacing:-.7px;margin:9px 0 13px}.section-heading p{color:var(--muted);font-size:16px;margin:0}.story-row{display:grid;grid-template-columns:190px minmax(0,1fr);gap:42px;padding:36px 0;border-top:1px solid var(--line)}.story-label{font-size:12px;font-weight:800;letter-spacing:.7px;color:var(--orange);text-transform:uppercase;padding-top:5px}.story-content{max-width:790px}.story-content h3{font-size:22px;line-height:1.35;color:var(--navy);margin:0 0 12px}.story-content p{margin:0 0 13px;color:#4f606b}.story-content p:last-child{margin-bottom:0}.data-visual{margin:23px 0 13px;padding:19px 21px;border:1px solid var(--line);border-radius:10px;background:#fbfcfd;max-width:760px}.data-title{font-size:13px;font-weight:700;color:var(--navy);margin:0 0 15px}.bar-row{display:grid;grid-template-columns:142px minmax(80px,1fr) 30px;gap:13px;align-items:center;margin:11px 0;font-size:12px}.bar-name{color:#4d5d67}.bar-track{height:8px;border-radius:10px;background:#e8edf0;overflow:hidden}.bar-fill{height:100%;background:var(--blue);border-radius:10px}.bar-value{text-align:right;font-weight:700;color:var(--navy2);font-variant-numeric:tabular-nums}.source-note{font-size:11px;color:#7a8790;margin-top:13px}.callout{margin:18px 0 4px;padding:13px 16px;border-left:3px solid var(--orange);background:var(--pale);color:#5d6c75;font-size:13px}.closing{background:var(--pale);padding:66px 0}.closing-inner{max-width:850px}.closing h2{font-size:30px;color:var(--navy);margin:8px 0 12px}.closing p{color:var(--muted);max-width:760px;margin:0 0 20px}.closing .button{background:var(--orange);color:white}
+footer{background:#102f47;color:#dbe5eb;padding:22px 0;font-size:12px}footer .container{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media(max-width:760px){.container{width:min(100% - 34px,600px)}.nav-inner{height:auto;min-height:66px;align-items:flex-start;flex-direction:column;padding:12px 0;gap:9px}.nav-links{width:100%;overflow-x:auto;padding-bottom:2px}.nav-links a{white-space:nowrap}.hero{padding:145px 0 58px;min-height:100svh}.hero-grid{grid-template-columns:1fr;gap:30px}.explore-panel{max-width:560px}.story-section{padding:65px 0}.section-heading{margin-bottom:30px}.story-row{grid-template-columns:1fr;gap:8px;padding:27px 0}.story-content h3{font-size:20px}.bar-row{grid-template-columns:112px minmax(55px,1fr) 28px;gap:8px}.data-visual{padding:15px 13px}.closing{padding:52px 0}}
+
+.webgis-section{padding:66px 0 0;background:#f3f6f8}
+.webgis-section .section-heading{margin-bottom:28px}
+.webgis-frame-wrap{width:100%;height:820px;min-height:680px;border-top:1px solid var(--line);background:#e9eef1}
+.webgis-frame{display:block;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:700px){.webgis-frame-wrap{height:76vh;min-height:620px}}
+</style>
+</head>
+<body>
+<nav class="site-nav"><div class="container nav-inner"><a class="brand" href="#beranda">WEBGIS OLAHRAGA JAKARTA</a><div class="nav-links"><a href="#beranda">Beranda</a><a href="#storymap">StoryMap</a><a class="nav-map" href="#webgis">WebGIS ↓</a></div></div></nav>
+<header class="hero" id="beranda"><div class="container hero-grid"><div><span class="kicker">WEBGIS · DKI JAKARTA</span><h1>Persebaran Arena Olahraga dan Jalur Sepeda di Jakarta</h1><p class="hero-copy">Website ini menyajikan informasi lokasi arena olahraga dan jalur sepeda di DKI Jakarta. Melalui StoryMap, pengguna diajak mengenali pola persebaran data sebelum menelusuri setiap objek melalui peta interaktif.</p><div class="hero-actions"><a class="button" href="#storymap">Baca StoryMap ↓</a><a class="button button-outline" href="#webgis">Lihat WebGIS ↓</a></div></div><aside class="explore-panel"><h2>Isi website</h2><div class="explore-item"><strong>StoryMap</strong><p>Uraian mengenai data, persebaran arena olahraga, dan jalur sepeda di lima wilayah administrasi Jakarta.</p></div><div class="explore-item"><strong>WebGIS</strong><p>Peta interaktif untuk melihat lokasi, menampilkan layer, mencari objek, dan membaca atribut data.</p></div></aside></div></header>
+<main class="story-section" id="storymap">
+<div class="container">
+  <div class="section-heading">
+    <div class="eyebrow">StoryMap · DKI Jakarta</div>
+    <h2>Menelusuri Ruang Olahraga dan Jalur Sepeda di Jakarta</h2>
+    <p>Jakarta dikenal dengan aktivitas kotanya yang padat. Di tengah kesibukan tersebut, arena olahraga menjadi ruang bagi masyarakat untuk bergerak, sementara jalur sepeda menjadi bagian dari pilihan perjalanan di dalam kota. StoryMap ini mengajak pembaca menelusuri bagaimana kedua unsur tersebut tersebar di lima wilayah administrasi Jakarta.</p>
+  </div>
+
+  <section class="story-row">
+    <div class="story-label">01 · Memulai perjalanan</div>
+    <div class="story-content">
+      <h3>Ruang untuk beraktivitas di tengah kota</h3>
+      <p>Perjalanan dimulai dari melihat arena olahraga yang tersebar di berbagai bagian Jakarta. Bentuknya beragam, mulai dari gedung olahraga dan gelanggang olahraga kecamatan hingga lapangan terbuka, lapangan sepak bola, lapangan tenis, dan kolam renang. Keberadaan tempat-tempat ini menunjukkan beragam pilihan ruang yang dapat digunakan untuk kegiatan olahraga.</p>
+      <p>Di sisi lain, jalur sepeda hadir sebagai bagian dari ruang jalan kota. Jalur ini melintasi kawasan dengan karakter dan aktivitas yang berbeda. Ketika kedua informasi tersebut dilihat bersama, kita memperoleh gambaran awal tentang lokasi ruang olahraga dan sebaran jalur sepeda di Jakarta.</p>
+    </div>
+  </section>
+
+  <section class="story-row">
+    <div class="story-label">02 · Menyusuri Jakarta Selatan dan Timur</div>
+    <div class="story-content">
+      <h3>Catatan arena olahraga lebih banyak di wilayah selatan</h3>
+      <p>Jika penelusuran dimulai dari Jakarta Selatan, wilayah ini memiliki jumlah arena olahraga yang paling banyak tercatat dalam peta, yaitu 62 lokasi. Perjalanan ke arah timur memperlihatkan 52 lokasi. Keduanya menjadi wilayah dengan catatan arena olahraga terbanyak dibandingkan tiga wilayah administrasi lainnya.</p>
+      <p>Bergerak ke Jakarta Barat, terdapat 47 lokasi arena olahraga. Sementara itu, Jakarta Utara mencatat 44 lokasi. Perbedaan jumlah ini memperlihatkan bahwa sebaran arena olahraga dalam data tidak sama di setiap wilayah. Peta membantu kita melihat letak masing-masing lokasi, bukan hanya membandingkan jumlahnya.</p>
+      <div class="data-visual">
+        <div class="data-title">Arena olahraga yang tercatat menurut wilayah</div>
+        <div class="bar-row"><span class="bar-name">Jakarta Selatan</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><strong class="bar-value">62</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Timur</span><div class="bar-track"><div class="bar-fill" style="width:83.9%"></div></div><strong class="bar-value">52</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Barat</span><div class="bar-track"><div class="bar-fill" style="width:75.8%"></div></div><strong class="bar-value">47</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Utara</span><div class="bar-track"><div class="bar-fill" style="width:71%"></div></div><strong class="bar-value">44</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Pusat</span><div class="bar-track"><div class="bar-fill" style="width:37.1%"></div></div><strong class="bar-value">23</strong></div>
+        <div class="source-note">Sumber: pengolahan data arena olahraga pada WebGIS.</div>
+      </div>
+      <p>Ketika sampai di Jakarta Pusat, jumlah arena olahraga yang tercatat adalah 23 lokasi. Angka ini merupakan yang paling sedikit di antara lima wilayah. Namun, jumlah tersebut tidak serta-merta menggambarkan kualitas atau kecukupan fasilitas. Untuk memahami kondisi di lapangan, lokasi dan informasi setiap objek tetap perlu diperiksa melalui peta.</p>
+    </div>
+  </section>
+
+  <section class="story-row">
+    <div class="story-label">03 · Mengikuti jalur sepeda</div>
+    <div class="story-content">
+      <h3>Jalur sepeda paling banyak tercatat di Jakarta Pusat</h3>
+      <p>Penelusuran berikutnya beralih dari titik-titik arena olahraga ke ruas jalur sepeda. Polanya menunjukkan susunan yang berbeda. Jakarta Pusat memiliki jumlah fitur jalur sepeda terbanyak, yaitu 134 ruas yang tercatat dalam data. Jakarta Selatan menyusul dengan 105 ruas.</p>
+      <p>Ketika bergerak ke wilayah lain, jumlah fitur yang tercatat lebih sedikit: Jakarta Timur memiliki 40 ruas, Jakarta Barat 20 ruas, dan Jakarta Utara 5 ruas. Perbedaan ini dapat diamati pada peta dengan mengaktifkan layer jalur sepeda, lalu menelusuri ruas-ruas yang ditampilkan di masing-masing wilayah.</p>
+      <div class="data-visual">
+        <div class="data-title">Fitur jalur sepeda yang tercatat menurut wilayah</div>
+        <div class="bar-row"><span class="bar-name">Jakarta Pusat</span><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><strong class="bar-value">134</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Selatan</span><div class="bar-track"><div class="bar-fill" style="width:78.4%"></div></div><strong class="bar-value">105</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Timur</span><div class="bar-track"><div class="bar-fill" style="width:29.9%"></div></div><strong class="bar-value">40</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Barat</span><div class="bar-track"><div class="bar-fill" style="width:14.9%"></div></div><strong class="bar-value">20</strong></div>
+        <div class="bar-row"><span class="bar-name">Jakarta Utara</span><div class="bar-track"><div class="bar-fill" style="width:3.7%"></div></div><strong class="bar-value">5</strong></div>
+        <div class="source-note">Sumber: pengolahan data jalur sepeda pada WebGIS.</div>
+      </div>
+      <p>Jumlah fitur garis tidak sama dengan panjang total jalur. Setiap ruas dapat memiliki panjang yang berbeda, sehingga banyaknya ruas yang tercatat belum dapat digunakan untuk menyimpulkan wilayah mana yang memiliki jalur sepeda terpanjang.</p>
+    </div>
+  </section>
+
+  <section class="story-row">
+    <div class="story-label">04 · Membaca dua informasi bersama</div>
+    <div class="story-content">
+      <h3>Melihat kedekatan lokasi melalui peta</h3>
+      <p>Setelah menelusuri arena olahraga dan jalur sepeda secara terpisah, kedua layer dapat ditampilkan bersamaan. Dari tampilan tersebut, pembaca dapat mengamati di mana lokasi arena olahraga berada dan bagaimana ruas jalur sepeda tergambar di sekitarnya. Pilih titik arena atau garis jalur pada peta untuk melihat informasi yang tersedia pada masing-masing objek.</p>
+      <p>Pengamatan ini menjadi langkah awal untuk memahami hubungan ruang antara fasilitas olahraga dan jalur sepeda. Meski demikian, tampilan yang berdekatan pada peta belum cukup untuk menyatakan bahwa suatu arena mudah dijangkau dengan sepeda. Kesimpulan mengenai aksesibilitas memerlukan pengukuran jarak dan analisis keterhubungan jaringan lebih lanjut.</p>
+      <div class="callout">Catatan pembacaan: angka pada StoryMap menunjukkan jumlah objek yang tercatat dalam data. Angka tersebut bukan jumlah pengunjung, kapasitas fasilitas, panjang total jalur, maupun ukuran kualitas layanan.</div>
+    </div>
+  </section>
+</div>
+</main>
+<section class="closing"><div class="container closing-inner"><div class="eyebrow">Bagian berikutnya</div><h2>Jelajahi peta interaktif</h2><p>Setelah membaca StoryMap, peta WebGIS dapat ditelusuri langsung pada bagian berikut. Gunakan panel layer, pencarian, dan fitur informasi untuk melihat objek arena olahraga serta jalur sepeda.</p><a class="button" href="#webgis">Lanjut ke WebGIS ↓</a></div></section>
+<section class="webgis-section" id="webgis"><div class="container"><div class="section-heading"><div class="eyebrow">WebGIS · DKI Jakarta</div><h2>Peta Interaktif Arena Olahraga dan Jalur Sepeda</h2><p>Gunakan peta di bawah ini untuk melihat persebaran objek dan memilih fitur yang ingin ditampilkan.</p></div></div><div class="webgis-frame-wrap"><iframe class="webgis-frame" src="peta.html" title="Peta interaktif WebGIS Olahraga Jakarta" loading="lazy" allowfullscreen></iframe></div></section>
+<footer><div class="container"><span>WebGIS Olahraga Jakarta</span><span>StoryMap Persebaran Arena Olahraga dan Jalur Sepeda · DKI Jakarta</span></div></footer>
+</body></html>
